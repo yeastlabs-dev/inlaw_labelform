@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Štítky – podpisová kniha</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 24px; max-width: 980px; }
+    h1 { margin-bottom: 6px; }
+    h2 { margin-top: 26px; margin-bottom: 10px; }
+    label { display:block; margin-top:12px; font-weight: 650; }
+    input, textarea, select { width: 100%; padding: 10px; margin-top: 6px; box-sizing: border-box; }
+    textarea { resize: vertical; }
+    .row { display:flex; gap: 16px; }
+    .row > div { flex:1; }
+    button { margin-top: 18px; padding: 10px 14px; font-weight: 750; cursor: pointer; }
+    small { color: #444; }
+    .hint { margin-top: 10px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .muted { color: #666; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .divider { height: 1px; background: #eee; margin: 18px 0; }
+  </style>
+</head>
+<body>
+  <h1>InLaw - Generátor štítků – podpisová kniha</h1>
+  <p class="muted">Avery Zweckform L7163 (2×7 na A4). Tiskni „Actual size / 100%“ (ne „Fit to page“).</p>
+
+  <div class="card">
+    <form method="post" action="/api/generate" autocomplete="off">
+
+      <h2>Kniha</h2>
+      <div class="row">
+        <div>
+          <label>Kniha (výběr)</label>
+          <select name="book_id" id="book_id" required>
+            <option value="24319">24319 — Mgr. Tomáš Bodnar (ČAK 18599)</option>
+            <option value="24539">24539 — Mgr. František Hrabánek (ČAK 18696)</option>
+          </select>
+          <small>Výběr knihy určuje ověřujícího advokáta.</small>
+        </div>
+        <div>
+          <label>Číslo řádku v knize</label>
+          <input name="book_row" type="number" min="1" step="1" placeholder="např. 291" required />
+        </div>
+      </div>
+
+      <label>Ověřující (automaticky dle knihy)</label>
+      <textarea name="verifier_text" id="verifier_text" rows="2" readonly></textarea>
+
+      <div class="divider"></div>
+
+      <h2>Podepisující</h2>
+      <div class="row">
+        <div>
+          <label>Jméno</label>
+          <input name="first_name" placeholder="Jakub" required />
+        </div>
+        <div>
+          <label>Příjmení</label>
+          <input name="last_name" placeholder="Bauer" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Datum narození</label>
+          <input name="birth_date" id="birth_date" type="date" required />
+        </div>
+        <div>
+          <label>Místo narození</label>
+          <input name="birth_place" placeholder="Litoměřice" required />
+        </div>
+      </div>
+
+      <label>Adresa trvalého bydliště</label>
+      <input name="address" placeholder="Poupětova 869/8, 170 00 Praha 7" required />
+
+      <div class="row">
+        <div>
+          <label>Textace: totožnost prokázána z</label>
+          <input name="id_doc_kind_text" value="občanského průkazu" />
+          <small>Default: občanského průkazu (lze změnit).</small>
+        </div>
+        <div>
+          <label>Zkratka do knihy</label>
+          <input name="id_doc_short" value="č.OP" />
+          <small>Default: č.OP (lze změnit).</small>
+        </div>
+      </div>
+
+      <label>Číslo dokladu</label>
+      <input name="id_doc_number" class="mono" placeholder="214824211" required />
+
+      <div class="row">
+        <div>
+          <label>Místo (město) – do prohlášení</label>
+          <input name="place_city" value="Praze" />
+          <small>Default: Praha (lze změnit).</small>
+        </div>
+        <div>
+          <label>Datum – do prohlášení</label>
+          <input name="sign_date" id="sign_date" type="date" />
+          <small>Default: dnes (lze změnit).</small>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Listiny</h2>
+      <div class="row">
+        <div>
+          <label>Počet vyhotovení (počet listin)</label>
+          <input name="copies" type="number" min="1" step="1" value="1" required />
+          <small>Vygeneruje štítek A × počet vyhotovení.</small>
+        </div>
+        <div>
+          <label>Startovní štítek na archu (1–14)</label>
+          <input name="start_index" type="number" min="1" max="14" value="1" required />
+          <small>Indexuje se po řádcích zleva doprava, shora dolů.</small>
+        </div>
+      </div>
+
+      <label>Označení listiny (delší text)</label>
+      <textarea name="deed_description" rows="5" placeholder="Smlouva o převodu nemovité věci uzavřená mezi ..." required></textarea>
+
+      <div class="divider"></div>
+
+      <h2>Místo podpisu (pro knihu / štítky)</h2>
+      <label>Místo podpisu (adresa)</label>
+      <input name="sign_place" id="sign_place" value="Jankovcova 1037/49, Holešovice, 170 00 Praha 7" />
+      <small>Default dle praxe (lze přepsat).</small>
+
+      <p class="hint"><small>
+        Výstup: Štítek A (listina) × počet vyhotovení, Štítek B (levá část knihy) 1×, Štítek C (pravá část knihy) 1×.
+      </small></p>
+
+      <button type="submit">Stáhnout PDF</button>
+    </form>
+  </div>
+
+  <script>
+    function todayISO() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    const BOOKS = {
+      "24319": "Mgr. Tomáš Bodnar, advokát, ev. č. ČAK 18599, se sídlem Jankovcova 1037/49, Holešovice, 170 00 Praha 7",
+      "24539": "Mgr. František Hrabánek, advokát, ev. č. ČAK 18696, se sídlem Jankovcova 1037/49, Holešovice, 170 00 Praha 7"
+    };
+
+    const bookSelect = document.getElementById('book_id');
+    const verifierText = document.getElementById('verifier_text');
+    const signDate = document.getElementById('sign_date');
+
+    function applyBook() {
+      verifierText.value = BOOKS[bookSelect.value] || '';
+    }
+
+    applyBook();
+    if (signDate && !signDate.value) signDate.value = todayISO();
+
+    bookSelect.addEventListener('change', applyBook);
+  </script>
+</body>
+</html>
