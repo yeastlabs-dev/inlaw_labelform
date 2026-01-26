@@ -298,6 +298,21 @@ def draw_label(
         # - a string
         # - a dict like {"text": "...", "bold": True, "size": 10}
         # - a dict like {"runs": [{"text": "...", "bold": True}, ...], "size": 7}
+        # Special positioned line: draw at bottom-right (does not consume vertical flow)
+        if isinstance(raw, dict) and raw.get("pos") == "bottom_right":
+            txt = (raw.get("text") or "").strip()
+            if txt:
+                br_size = int(raw.get("size") or font_size)
+                br_bold = bool(raw.get("bold") or False)
+                br_font = FONT_BOLD_NAME if (br_bold and FONT_BOLD_NAME) else font_name
+
+                c.setFont(br_font, br_size)
+                x_right = x + w - padding
+                y_bottom = y + padding  # baseline near bottom
+                c.drawRightString(x_right, y_bottom, txt)
+                if br_bold and not FONT_BOLD_NAME:
+                    c.drawRightString(x_right + 0.35, y_bottom, txt)
+            continue
         # Special layout block: three columns within one label (used for Label B)
         if isinstance(raw, dict) and raw.get("layout") == "three_col":
             cols = raw.get("cols") or [[], [], []]
@@ -537,9 +552,8 @@ def build_labels(form: Dict[str, Any]) -> List[List[Any]]:
     deed_description = (form.get("deed_description") or "").strip()
 
     year = year_from_sign_date(sign_date_iso)
-    year_2 = str(int(year) % 100).zfill(2)
 
-    header_no = f"{book_cfg['book_no']}/{book_row}/{year_2}"
+    header_no = f"{book_cfg['book_no']}/{book_row}/{year}"
 
     label_a_lines = [
         {"text": "PROHLÁŠENÍ O PRAVOSTI PODPISU", "bold": True, "size": 8},
@@ -558,6 +572,7 @@ def build_labels(form: Dict[str, Any]) -> List[List[Any]]:
         f"jehož/jejíž totožnost byla prokázána z {id_doc_kind_text} č. {id_doc_number},",
         f"tuto listinu v(e) {copies} vyhotovení(ch) přede mnou vlastnoručně podepsal/a.",
         f"V {place_city} dne {sign_date_cz}",
+        {"pos": "bottom_right", "text": "vlastnoruční podpis advokáta", "size": 7},
     ]
 
     # --- A) Štítek na listinu (A) × počet vyhotovení ---
