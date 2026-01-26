@@ -619,9 +619,21 @@ def build_labels(form: Dict[str, Any]) -> List[List[Any]]:
 # ---------------------------
 
 
+@app.get("/healthz")
+def healthz():
+    return "ok", 200
+
+
 @app.get("/")
+@app.get("/index.html")
 def home():
     return render_template("index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    # Avoid noisy 404s in logs; optional.
+    return "", 204
 
 
 @app.post("/api/generate")
