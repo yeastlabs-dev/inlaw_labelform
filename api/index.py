@@ -556,7 +556,7 @@ def build_labels(form: Dict[str, Any]) -> List[List[Any]]:
             "size": 7,
         },
         f"jehož/jejíž totožnost byla prokázána z {id_doc_kind_text} č. {id_doc_number},",
-        f"tuto listinu ve {copies} vyhotovení(ch) přede mnou vlastnoručně podepsal/a.",
+        f"tuto listinu v(e) {copies} vyhotovení(ch) přede mnou vlastnoručně podepsal/a.",
         f"V {place_city} dne {sign_date_cz}",
     ]
 
